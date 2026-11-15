@@ -24,6 +24,8 @@ if (!process.env.EXPO_PUBLIC_TOLARIA_MOTION_BUILD_ID) {
 const output = resolve(
 	requestedOutput ?? join(tmpdir(), "tolaria-motion-frame-qa"),
 );
+const appBundleIdentifier =
+	process.env.TOLARIA_MOTION_APP_BUNDLE_ID ?? "com.tolaria.mobile.dev";
 const project = join(output, "project");
 const metroLogPath = process.env.TOLARIA_MOTION_LOG_PATH;
 if (!metroLogPath)
@@ -35,29 +37,20 @@ run("xcrun", [
 	"simctl",
 	"get_app_container",
 	device,
-	"com.tolaria.mobile.dev",
+	appBundleIdentifier,
 	"app",
-]);
-run("ruby", [
-	fileURLToPath(
-		new URL("../native-ui-tests/create-project.rb", import.meta.url),
-	),
-	project,
 ]);
 const motionSearch =
 	process.env.TOLARIA_MOTION_SEARCH ??
 	"?source=fixture&phoneState=list&editorMode=wysiwyg&layoutProbe=1&qaRun=tol339-motion";
-const logStartOffset = statSync(metroLogPath).size;
-run("xcrun", [
-	"simctl",
-	"launch",
-	"--terminate-running-process",
-	device,
-	"com.tolaria.mobile.dev",
-	"--tolaria-mobile-search",
-	motionSearch,
+process.env.TOLARIA_MOTION_SEARCH = motionSearch;
+run("ruby", [
+	fileURLToPath(
+		new URL("../native-ui-tests/create_project.rb", import.meta.url),
+	),
+	project,
 ]);
-const resultBundle = join(output, `motion-${Date.now()}.xcresult`);
+const logStartOffset = statSync(metroLogPath).size;
 const focusedCheck = process.env.TOLARIA_MOTION_CHECK;
 run(
 	"xcrun",
@@ -69,48 +62,77 @@ run(
 	],
 	{ allowFailure: true },
 );
+
+const xcodebuildArgs = [
+	"-project",
+	join(project, "TabletPanelGestureTests.xcodeproj"),
+	"-scheme",
+	"TabletPanelGestureTests",
+	"-destination",
+	`id=${device}`,
+	"-derivedDataPath",
+	join(output, "derived"),
+	"-collect-test-diagnostics",
+	"never",
+	"-parallel-testing-enabled",
+	"NO",
+	...(focusedCheck === "note-open"
+		? [
+				"-only-testing:TabletPanelGestureTests/MobileMotionFrameTests/testNoteOpenBodyRenderCountViaEditorEntryRoute",
+			]
+		: focusedCheck === "note-open-route"
+			? [
+					"-only-testing:TabletPanelGestureTests/MobileMotionFrameTests/testNoteOpenBodyRenderCountViaEditorEntryRoute",
+				]
+			: focusedCheck === "new-note"
+				? [
+						"-only-testing:TabletPanelGestureTests/MobileMotionFrameTests/testNewNoteHeaderAndBodyEnterTogether",
+					]
+				: focusedCheck === "startup"
+					? [
+							"-only-testing:TabletPanelGestureTests/MobileMotionFrameTests/testCachedStartupKeepsFirstFrameChromeUsable",
+						]
+					: focusedCheck === "startup-create"
+						? [
+								"-only-testing:TabletPanelGestureTests/MobileMotionFrameTests/testCachedStartupCreateActionAcceptsFirstFrameTapWhilePreparationRuns",
+							]
+						: focusedCheck === "launch"
+							? [
+									"-only-testing:TabletPanelGestureTests/MobileMotionFrameTests/testLargeVaultLaunchKeepsListChromeReachable",
+								]
+							: focusedCheck === "organize-swipe"
+								? [
+										"-only-testing:TabletPanelGestureTests/MobileOrganizeRevealFrameTests/testOrganizeFullSwipeShowsOnlyFullWidthCheckBeforeCollapse",
+									]
+								: [
+										"-only-testing:TabletPanelGestureTests/MobileMotionFrameTests/testListChromeEditorReturnSidebarCloseAndOrganizeSwipeAreReachable",
+										"-only-testing:TabletPanelGestureTests/MobileMotionFrameTests/testNewNoteHeaderAndBodyEnterTogether",
+									]),
+	"CODE_SIGNING_ALLOWED=NO",
+];
+run("xcodebuild", [...xcodebuildArgs, "build-for-testing"]);
+const resultBundle = join(output, `motion-${Date.now()}.xcresult`);
 const nativeTests = run(
 	"xcodebuild",
 	[
-		"-project",
-		join(project, "TabletPanelGestureTests.xcodeproj"),
-		"-scheme",
-		"TabletPanelGestureTests",
-		"-destination",
-		`id=${device}`,
-		"-derivedDataPath",
-		join(output, "derived"),
+		...xcodebuildArgs,
 		"-resultBundlePath",
 		resultBundle,
-		"-collect-test-diagnostics",
-		"never",
-		"-parallel-testing-enabled",
-		"NO",
-		...(focusedCheck === "note-open"
-			? [
-					"-only-testing:TabletPanelGestureTests/MobileMotionFrameTests/testListChromeEditorReturnSidebarCloseAndOrganizeSwipeAreReachable",
-				]
-			: focusedCheck === "note-open-route"
-				? [
-						"-only-testing:TabletPanelGestureTests/MobileMotionFrameTests/testNoteOpenBodyRenderCountViaEditorLaunchRoute",
-					]
-				: focusedCheck === "new-note"
-					? [
-							"-only-testing:TabletPanelGestureTests/MobileMotionFrameTests/testNewNoteHeaderAndBodyEnterTogether",
-						]
-					: focusedCheck === "launch"
-						? [
-								"-only-testing:TabletPanelGestureTests/MobileMotionFrameTests/testLargeVaultLaunchKeepsListChromeReachable",
-							]
-						: [
-								"-only-testing:TabletPanelGestureTests/MobileMotionFrameTests/testListChromeEditorReturnSidebarCloseAndOrganizeSwipeAreReachable",
-								"-only-testing:TabletPanelGestureTests/MobileMotionFrameTests/testNewNoteHeaderAndBodyEnterTogether",
-							]),
-		"CODE_SIGNING_ALLOWED=NO",
-		"test",
+		"test-without-building",
 	],
 	{ allowFailure: true },
 );
+if (focusedCheck === "organize-swipe") {
+	run("xcrun", [
+		"xcresulttool",
+		"export",
+		"attachments",
+		"--path",
+		resultBundle,
+		"--output-path",
+		join(output, "attachments"),
+	]);
+}
 const logPath = join(output, "simulator-motion.log");
 writeFileSync(logPath, readFileSync(metroLogPath).subarray(logStartOffset));
 const analysis = run(
@@ -119,10 +141,17 @@ const analysis = run(
 		fileURLToPath(new URL("./analyze-motion-frame-log.mjs", import.meta.url)),
 		logPath,
 		...(["note-open", "note-open-route"].includes(focusedCheck)
-			? ["--note-body-only"]
+			? ["--note-body-entry-only"]
 			: []),
 		...(focusedCheck === "new-note" ? ["--new-note-only"] : []),
 		...(focusedCheck === "launch" ? ["--launch-only"] : []),
+		...(focusedCheck === "startup" ? ["--startup-only"] : []),
+		...(focusedCheck === "startup-create" ? ["--startup-create-only"] : []),
+		...(focusedCheck === "organize-swipe" ? ["--organize-swipe-only"] : []),
+		...(focusedCheck === "organize-swipe" && nativeTests.status === 0
+			? ["--native-row-dismissal-passed"]
+			: []),
+		...(focusedCheck === "organize-swipe" ? [join(output, "attachments")] : []),
 	],
 	{ allowFailure: true, capture: true },
 );

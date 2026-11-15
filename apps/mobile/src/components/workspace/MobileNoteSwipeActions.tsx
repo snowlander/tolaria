@@ -1,18 +1,26 @@
 import { ArchiveIcon, CheckCircle, Star, Trash } from "phosphor-react-native";
-import { StyleSheet, View, type ViewStyle } from "react-native";
+import type { ComponentProps } from "react";
+import { StyleSheet, type ViewStyle } from "react-native";
 import Animated, {
 	type SharedValue,
 	useAnimatedStyle,
+	useDerivedValue,
 } from "react-native-reanimated";
 import { mobileText } from "../../i18n/mobileText";
+import { useMobileMotionFrameProbe } from "../../qa/mobileMotionFrameProbe";
 import type { MobileColors } from "../../ui/theme/mobilePalette";
 import { useMobileStyles } from "../../ui/theme/useMobileTheme";
 
 import { Button } from "../ui/button";
 import {
-	fullSwipeNoteAction,
 	mobileNoteSwipeActionOrder,
+	mobileNoteSwipeButtonWidth,
+	mobileNoteSwipePrimaryActionWidth,
+	mobileNoteSwipeSecondaryActionWidth,
+	mobileNoteSwipeTrayWidth,
 } from "./mobileNoteSwipe";
+
+type SwipeActionStyle = ComponentProps<typeof Animated.View>["style"];
 
 type ActionProps = {
 	archived?: boolean;
@@ -33,23 +41,14 @@ export function MobileNoteSwipeActions(props: ActionProps) {
 		props.primarySwipeAction ?? "archive",
 	);
 	const organizeIsPrimary = actionOrder.at(-1) === "organize";
-	const baseWidth = actionOrder.length * 72;
-	const expansion = useAnimatedStyle<ViewStyle>(() => ({
-		width: Math.max(baseWidth, Math.abs(props.translation.value)),
-	}));
-	const secondaryStyle = useAnimatedStyle<ViewStyle>(() => ({
-		width: fullSwipeNoteAction(
-			props.translation.value,
-			props.width.value,
-			props.primarySwipeAction,
-		)
-			? 0
-			: 72,
-		overflow: "hidden",
-	}));
+	const { containerStyle, secondaryStyle, primaryStyle } =
+		useSwipeActionWidths(props, actionOrder.length);
 	return (
-		<View style={{ width: baseWidth }}>
-			<Animated.View style={[styles.actions, expansion]}>
+		<Animated.View style={containerStyle}>
+			<Animated.View
+				style={styles.actions}
+				testID={`note-swipe-actions-${props.noteId}`}
+			>
 				<SwipeSecondaryActions
 					props={props}
 					styles={styles}
@@ -61,10 +60,51 @@ export function MobileNoteSwipeActions(props: ActionProps) {
 					styles={styles}
 					mobileColors={mobileColors}
 					organizeIsPrimary={organizeIsPrimary}
+					style={primaryStyle}
 				/>
 			</Animated.View>
-		</View>
+		</Animated.View>
 	);
+}
+
+function useSwipeActionWidths(props: ActionProps, actionCount: number) {
+	const secondaryWidth = useDerivedValue<number>(() =>
+		mobileNoteSwipeSecondaryActionWidth(
+			props.translation.get(),
+			props.width.get(),
+			props.primarySwipeAction,
+		),
+	);
+	const primaryWidth = useDerivedValue<number>(() =>
+		mobileNoteSwipePrimaryActionWidth(
+			props.translation.get(),
+			props.width.get(),
+			props.primarySwipeAction,
+		),
+	);
+	const containerStyle = useAnimatedStyle<ViewStyle>(() => ({
+		width:
+			props.width.get() > 0
+				? props.width.get()
+				: mobileNoteSwipeTrayWidth(actionCount),
+	}));
+	const secondaryStyle = useAnimatedStyle<ViewStyle>(() => ({
+		width: secondaryWidth.get(),
+		overflow: "hidden",
+	}));
+	const primaryStyle = useAnimatedStyle<ViewStyle>(() => ({
+		width: Math.max(mobileNoteSwipeButtonWidth, primaryWidth.get()),
+		overflow: "hidden",
+	}));
+	useMobileMotionFrameProbe(
+		`organize-swipe.secondary-width.${props.noteId}`,
+		secondaryWidth,
+	);
+	useMobileMotionFrameProbe(
+		`organize-swipe.action-width.${props.noteId}`,
+		primaryWidth,
+	);
+	return { containerStyle, secondaryStyle, primaryStyle };
 }
 
 function SwipeSecondaryActions({
@@ -76,7 +116,7 @@ function SwipeSecondaryActions({
 	props: ActionProps;
 	styles: ReturnType<typeof createThemeStyles>["styles"];
 	mobileColors: MobileColors;
-	style: ReturnType<typeof useAnimatedStyle<ViewStyle>>;
+	style: SwipeActionStyle;
 }) {
 	return (
 		<>
@@ -117,23 +157,33 @@ function SwipePrimaryAction({
 	styles,
 	mobileColors,
 	organizeIsPrimary,
+	style,
 }: {
 	props: ActionProps;
 	styles: ReturnType<typeof createThemeStyles>["styles"];
 	mobileColors: MobileColors;
 	organizeIsPrimary: boolean;
+	style: SwipeActionStyle;
 }) {
-	return organizeIsPrimary ? (
-		<Button
-			accessibilityLabel={mobileText("noteList.bulk.organize")}
-			style={[styles.action, styles.archive]}
-			testID={`note-swipe-organize-${props.noteId}`}
-			onPress={props.onOrganize}
-		>
-			<CheckCircle color={mobileColors.textInverse} size={24} />
-		</Button>
-	) : (
-		<ArchiveButton props={props} styles={styles} mobileColors={mobileColors} />
+	return (
+		<Animated.View style={style}>
+			{organizeIsPrimary ? (
+				<Button
+					accessibilityLabel={mobileText("command.note.markOrganized")}
+					style={[styles.action, styles.archive]}
+					testID={`note-swipe-organize-${props.noteId}`}
+					onPress={props.onOrganize}
+				>
+					<CheckCircle color={mobileColors.textInverse} size={24} />
+				</Button>
+			) : (
+				<ArchiveButton
+					props={props}
+					styles={styles}
+					mobileColors={mobileColors}
+				/>
+			)}
+		</Animated.View>
 	);
 }
 
@@ -165,11 +215,11 @@ function ArchiveButton({
 function createThemeStyles(mobileColors: MobileColors) {
 	const styles = StyleSheet.create({
 		actions: {
-			position: "absolute",
-			top: 0,
-			bottom: 0,
-			right: 0,
 			flexDirection: "row",
+			justifyContent: "flex-end",
+			alignItems: "stretch",
+			height: "100%",
+			width: "100%",
 		},
 		action: {
 			flex: 1,
