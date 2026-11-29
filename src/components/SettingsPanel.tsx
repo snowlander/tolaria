@@ -21,6 +21,7 @@ import {
   APP_LOCALES,
   SYSTEM_UI_LANGUAGE,
   createTranslator,
+  type TranslationKey,
   localeDisplayName,
   resolveEffectiveLocale,
   serializeUiLanguagePreference,
@@ -63,7 +64,7 @@ import {
   type AllNotesFileVisibility,
 } from '../utils/allNotesFileVisibility'
 import { DEFAULT_NOTE_WIDTH_MODE, normalizeNoteWidthMode } from '../utils/noteWidth'
-import { DEFAULT_DATE_DISPLAY_FORMAT, normalizeDateDisplayFormat, type DateDisplayFormat } from '../utils/dateDisplay'
+import { DATE_DISPLAY_FORMATS, DEFAULT_DATE_DISPLAY_FORMAT, normalizeDateDisplayFormat, type DateDisplayFormat } from '../utils/dateDisplay'
 import { Button } from './ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs'
 import type { NoteWidthMode } from '../types'
@@ -206,13 +207,13 @@ function isSaveShortcut(event: { ctrlKey: boolean; key: string; metaKey: boolean
   return event.key === 'Enter' && (event.metaKey || event.ctrlKey)
 }
 
-function createSettingsDraft(settings: Settings, explicitOrganizationEnabled: boolean): SettingsDraft {
+function createSyncDraft(settings: Settings) {
   return {
     pullInterval: settings.auto_pull_interval_minutes ?? 5,
     gitFeaturesEnabled: areGitFeaturesEnabled(settings),
     gitProvider: normalizeSettingsGitProvider(settings.git_provider),
     gitWslDistro: settings.git_wsl_distro?.trim() || null,
-    autoGitEnabled: settings.autogit_enabled ?? false,
+    autoGitEnabled: settings.autogit_enabled === true,
     autoGitAiCommitMessagesEnabled: settings.autogit_use_ai_commit_messages ?? false,
     autoGitIdleThresholdSeconds: sanitizePositiveInteger(
       settings.autogit_idle_threshold_seconds,
@@ -222,24 +223,48 @@ function createSettingsDraft(settings: Settings, explicitOrganizationEnabled: bo
       settings.autogit_inactive_threshold_seconds,
       DEFAULT_AUTOGIT_INACTIVE_THRESHOLD_SECONDS,
     ),
-    autoAdvanceInboxAfterOrganize: settings.auto_advance_inbox_after_organize ?? false,
+  }
+}
+
+function createAgentAndUpdateDraft(settings: Settings) {
+  return {
     aiFeaturesEnabled: areAiFeaturesEnabled(settings),
     defaultAiAgent: resolveDefaultAiAgent(settings.default_ai_agent),
     defaultAiTarget: resolveAiTarget(settings).id,
     aiModelProviders: normalizeAiModelProviders(settings.ai_model_providers),
     releaseChannel: normalizeReleaseChannel(settings.release_channel),
     automaticUpdateChecksEnabled: areAutomaticUpdateChecksEnabled(settings),
+  }
+}
+
+function createAppearanceDraft(settings: Settings): Pick<SettingsDraft, 'themeMode' | 'uiLanguage' | 'dateDisplayFormat' | 'defaultNoteWidth'> {
+  return {
     themeMode: resolveSettingsDraftThemeMode(settings.theme_mode),
     uiLanguage: settings.ui_language ?? SYSTEM_UI_LANGUAGE,
     dateDisplayFormat: normalizeDateDisplayFormat(settings.date_display_format) ?? DEFAULT_DATE_DISPLAY_FORMAT,
     defaultNoteWidth: normalizeNoteWidthMode(settings.note_width_mode) ?? DEFAULT_NOTE_WIDTH_MODE,
+  }
+}
+
+function createVaultContentDraft(settings: Settings) {
+  return {
     sidebarTypePluralizationEnabled: settings.sidebar_type_pluralization_enabled ?? true,
     initialH1AutoRename: settings.initial_h1_auto_rename_enabled ?? true,
     hideGitignoredFiles: shouldHideGitignoredFiles(settings),
     allNotesFileVisibility: resolveAllNotesFileVisibility(settings),
     multiWorkspaceEnabled: settings.multi_workspace_enabled === true,
-    crashReporting: settings.crash_reporting_enabled ?? false,
+    crashReporting: settings.crash_reporting_enabled === true,
     analytics: settings.analytics_enabled ?? false,
+  }
+}
+
+function createSettingsDraft(settings: Settings, explicitOrganizationEnabled: boolean): SettingsDraft {
+  return {
+    ...createSyncDraft(settings),
+    ...createAgentAndUpdateDraft(settings),
+    ...createAppearanceDraft(settings),
+    ...createVaultContentDraft(settings),
+    autoAdvanceInboxAfterOrganize: settings.auto_advance_inbox_after_organize ?? false,
     explicitOrganization: explicitOrganizationEnabled,
   }
 }
@@ -660,7 +685,7 @@ function SettingsBody(props: SettingsBodyProps) {
 }
 
 function SettingsSyncAndAppearanceSections(options: SettingsBodyProps) {
-  const { t, locale, systemLocale, multiWorkspaceEnabled, setMultiWorkspaceEnabled, vaults, defaultWorkspacePath, onRemoveVault, onReorderVaults, onSetDefaultWorkspace, onUpdateWorkspaceIdentity, themeMode, setThemeMode, uiLanguage, setUiLanguage } = options
+  const { t, locale, systemLocale, multiWorkspaceEnabled, setMultiWorkspaceEnabled, vaults, defaultWorkspacePath, onRemoveVault, onReorderVaults, onSetDefaultWorkspace, onUpdateWorkspaceIdentity, themeMode, setThemeMode, uiLanguage, setUiLanguage, dateDisplayFormat, setDateDisplayFormat } = options
   return (
     <>
       <SettingsSection id={SETTINGS_SECTION_IDS.sync} showDivider={false}>
@@ -691,7 +716,13 @@ function SettingsSyncAndAppearanceSections(options: SettingsBodyProps) {
       <SettingsSection id={SETTINGS_SECTION_IDS.appearance}>
         <SectionHeading title={t('settings.appearance.title')} />
         <SettingsGroup>
-          <AppearanceSettingsSection t={t} themeMode={themeMode} setThemeMode={setThemeMode} />
+          <AppearanceSettingsSection
+            t={t}
+            themeMode={themeMode}
+            setThemeMode={setThemeMode}
+            dateDisplayFormat={dateDisplayFormat}
+            setDateDisplayFormat={setDateDisplayFormat}
+          />
           <LanguageSettingsSection
             t={t}
             locale={locale}
@@ -706,13 +737,11 @@ function SettingsSyncAndAppearanceSections(options: SettingsBodyProps) {
 }
 
 function SettingsContentSections(options: SettingsBodyProps) {
-  const { t, dateDisplayFormat, setDateDisplayFormat, defaultNoteWidth, setDefaultNoteWidth, sidebarTypePluralizationEnabled, setSidebarTypePluralizationEnabled, initialH1AutoRename, setInitialH1AutoRename, hideGitignoredFiles, setHideGitignoredFiles, allNotesFileVisibility, setAllNotesFileVisibility } = options
+  const { t, defaultNoteWidth, setDefaultNoteWidth, sidebarTypePluralizationEnabled, setSidebarTypePluralizationEnabled, initialH1AutoRename, setInitialH1AutoRename, hideGitignoredFiles, setHideGitignoredFiles, allNotesFileVisibility, setAllNotesFileVisibility } = options
   return (
     <SettingsSection id={SETTINGS_SECTION_IDS.content}>
       <VaultContentSettingsSection
         t={t}
-        dateDisplayFormat={dateDisplayFormat}
-        setDateDisplayFormat={setDateDisplayFormat}
         defaultNoteWidth={defaultNoteWidth}
         setDefaultNoteWidth={setDefaultNoteWidth}
         sidebarTypePluralizationEnabled={sidebarTypePluralizationEnabled}
@@ -836,12 +865,36 @@ function AppearanceSettingsSection({
   t,
   themeMode,
   setThemeMode,
-}: Pick<SettingsBodyProps, 't' | 'themeMode' | 'setThemeMode'>) {
+  dateDisplayFormat,
+  setDateDisplayFormat,
+}: Pick<SettingsBodyProps, 't' | 'themeMode' | 'setThemeMode' | 'dateDisplayFormat' | 'setDateDisplayFormat'>) {
   return (
-    <SettingsRow label={t('settings.theme.label')} description={t('settings.appearance.description')}>
-      <ThemeModeControl value={themeMode} onChange={setThemeMode} t={t} />
-    </SettingsRow>
+    <>
+      <SettingsRow label={t('settings.theme.label')} description={t('settings.appearance.description')}>
+        <ThemeModeControl value={themeMode} onChange={setThemeMode} t={t} />
+      </SettingsRow>
+      <SettingsRow label={t('settings.dateDisplay.default')} description={t('settings.dateDisplay.defaultDescription')}>
+        <SelectControl
+          ariaLabel={t('settings.dateDisplay.default')}
+          value={dateDisplayFormat}
+          onValueChange={(value) => setDateDisplayFormat(value as DateDisplayFormat)}
+          options={DATE_DISPLAY_FORMATS.map((value) => ({ value, label: t(dateDisplayFormatLabelKey(value)) }))}
+          testId="settings-date-display-format"
+        />
+      </SettingsRow>
+    </>
   )
+}
+
+function dateDisplayFormatLabelKey(format: DateDisplayFormat): TranslationKey {
+  switch (format) {
+    case 'us': return 'settings.dateDisplay.us'
+    case 'european': return 'settings.dateDisplay.european'
+    case 'friendly': return 'settings.dateDisplay.friendly'
+    case 'short': return 'settings.dateDisplay.short'
+    case 'short-current-year': return 'settings.dateDisplay.shortCurrentYear'
+    case 'iso': return 'settings.dateDisplay.iso'
+  }
 }
 
 function ThemeModeControl({
@@ -1128,7 +1181,7 @@ function AiAgentsInstalledSection({ t, aiAgentsStatus }: { t: Translate; aiAgent
                   <AiAgentIcon agent={definition.id} size={16} />
                   <div className="truncate text-sm font-medium text-foreground">{definition.label}</div>
                 </div>
-                <div className={installed ? 'text-xs text-emerald-700' : 'text-xs text-muted-foreground'}>
+                <div className={installed ? 'text-xs text-[var(--feedback-success-text)]' : 'text-xs text-muted-foreground'}>
                   {installed ? t('settings.aiAgents.installed') : t('settings.aiAgents.missing')}
                 </div>
               </div>
