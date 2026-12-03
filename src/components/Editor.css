@@ -80,6 +80,41 @@ body.mac-chrome
 	flex-direction: column;
 }
 
+.editor-scroll-area:not(.editor-scroll-area--sheet) {
+	scrollbar-width: thin;
+	scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+.editor-scroll-area:not(.editor-scroll-area--sheet)::-webkit-scrollbar {
+	display: block;
+	width: var(--scrollbar-size);
+}
+
+.editor-scroll-area:not(.editor-scroll-area--sheet)::-webkit-scrollbar-track {
+	background: var(--scrollbar-track);
+}
+
+.editor-scroll-area:not(.editor-scroll-area--sheet)::-webkit-scrollbar-thumb {
+	border: 2px solid transparent;
+	border-radius: 999px;
+	background: var(--scrollbar-thumb);
+	background-clip: padding-box;
+}
+
+.editor-scroll-area:not(
+	.editor-scroll-area--sheet
+)::-webkit-scrollbar-thumb:hover {
+	background: var(--scrollbar-thumb-hover);
+	background-clip: padding-box;
+}
+
+.editor-scroll-area:not(
+	.editor-scroll-area--sheet
+)::-webkit-scrollbar-thumb:active {
+	background: var(--scrollbar-thumb-active);
+	background-clip: padding-box;
+}
+
 .editor-scroll-area--sheet {
 	overflow: hidden;
 	position: relative;
