@@ -199,7 +199,7 @@ proposed → active → superseded
 | [0138](0138-authenticode-required-for-all-release-channels.md) | Require Authenticode signing for all Windows release channels | superseded -> [0139](0139-temporary-windows-authenticode-soft-gate.md) |
 | [0139](0139-temporary-windows-authenticode-soft-gate.md) | Temporary Windows Authenticode soft gate | active |
 | [0140](0140-extension-based-raw-text-syntax-highlighting.md) | Extension-based raw text syntax highlighting | active |
-| [0141](0141-scoped-linux-webkit-rendering-safeguards.md) | Scoped Linux WebKit rendering safeguards | active |
+| [0141](0141-scoped-linux-webkit-rendering-safeguards.md) | Scoped Linux WebKit rendering safeguards | superseded -> [0328](0328-gpu-based-linux-webkit-rendering-safeguards.md) |
 | [0142](0142-rich-editor-prosemirror-decoration-dependency.md) | Rich editor ProseMirror decoration dependency | active |
 | [0143](0143-shared-focus-ownership-guard.md) | Shared focus ownership guard | active |
 | [0144](0144-collections-and-presentations.md) | Collections carry presentation configuration | active |
@@ -312,3 +312,13 @@ proposed → active → superseded
 | [0320](0320-mobile-kanban-read-projection.md) | Mobile Kanban is a read-only projection of shared collection layouts | accepted |
 | [0321](0321-shared-kanban-layout-rules.md) | Share Kanban layout rules across desktop and mobile | accepted |
 | [0322](0322-always-show-scrollbars-setting.md) | Always show scrollbars is an installation-local Settings switch | active |
+| [0323](0323-desktop-table-column-alignment-and-moves.md) | Desktop table column alignment lives in Markdown separator markers | active |
+| [0324](0324-editor-font-and-size-settings.md) | Editor font and font size are installation-local Settings choices | active |
+| [0325](0325-desktop-pdf-paper-size-control.md) | Selected paper size reaches the desktop PDF print operation | accepted |
+| [0326](0326-linux-render-latency-gate.md) | Linux render latency gate measures the real desktop app under Xvfb against a main build measured in the same run | active |
+| [0327](0327-members-guests-and-public-link-visitors.md) | Members take a paid seat, named guests are note-scoped and free, and public-link visitors are an anonymous link: subject on one note | active |
+| [0328](0328-gpu-based-linux-webkit-rendering-safeguards.md) | GPU-based Linux WebKit rendering safeguards | active |
+| [0329](0329-heading-wikilinks-and-settled-heading-rename-rewrites.md) | Heading wikilinks (`[[Note#Heading]]`) and settled heading-rename link rewrites | active |
+| [0330](0330-editor-image-uploads-use-raw-byte-transport.md) | Editor image uploads use raw byte transport | active |
+| [0331](0331-code-block-typing-cases-in-the-linux-render-gate.md) | Code-block and long-note typing cases in the Linux render gate, with a ratio to the normal note of the same run | active |
+| [0332](0332-live-markdown-note-links-mirror-the-rust-parser.md) | Live Markdown note links use a TypeScript mirror of the Rust parser in the idle metadata worker | active |
