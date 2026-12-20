@@ -168,6 +168,8 @@ The smoke server scans `index.html` for desktop dependencies. Keep the separate 
 chunk sidecar ssh --sidecar-id <playwright-sidecar-id> -- 'cd /home/user/tolaria && PLAYWRIGHT_CONCURRENCY=4 bash .chunk/run-playwright-shards.sh 8'
 ```
 
+Smoke tests must hold on a loaded runner, where booting the unbundled dev build alone can outlast a 30 s test. Boot the app through the fixtures in `tests/helpers/appReadiness.ts` (`appTest`, `fixtureVaultTest`): they open the small fixture vault (not the browser mock with 9,000 generated notes, which keeps a loaded renderer busy for tens of seconds) and wait for the app's own startup marks (`tolaria:app_interactive`, `tolaria:editor_module_loaded`) with a boot budget of their own, so the test timeout covers only the behavior it checks. Wait for real app signals rather than longer timeouts: `waitForCaretInTitle` before typing into a new note, `waitForSavedHeading` for a save (or an untitled-note rename) on disk. A flow that waits on several of the app's own debounce timers (the new-note title smoke) marks itself `test.slow()` so its hang guard stays above that fixed floor. The sidecar lane and CircleCI warm the shared server before the first shards. `bash scripts/playwright-load-smoke.sh [tries]` runs the palette and new-note title smokes with four Playwright processes, no retries and a busy loop on every core; CircleCI runs it twice in `playwright-smoke` and fails on any failed try (TOL-575).
+
 The pre-push hook uses the faster sidecar path automatically when Chunk is available. It syncs the checkout to three independent sidecars and fans out the automatic gates:
 
 - `tolaria-hooks-frontend-2`: lint and build first, then frontend coverage.
@@ -481,7 +483,7 @@ tolaria/
 | `src/hooks/useSettings.ts` | App settings (telemetry, release channel, theme mode, UI language, date display format, Git visibility, auto-sync interval, default note width, sidebar type pluralization, default AI agent). |
 | `src/lib/releaseChannel.ts` | Normalizes persisted updater-channel values (`stable` default, optional `alpha`). |
 | `src/lib/appUpdater.ts` | Frontend wrapper for channel-aware updater commands. |
-| `src/hooks/useMainWindowSizeConstraints.ts` | Derives the main-window minimum width from the visible panes and asks Tauri to grow back to fit wider layouts. |
+| `src/hooks/useMainWindowSizeConstraints.ts` | Derives the main-window minimum width from the visible panes' minimum widths and asks Tauri to grow back to fit when a pane appears. |
 | `src/hooks/useVaultConfig.ts` | Per-vault local UI preferences (zoom, view mode, colors, Inbox columns, explicit organization workflow, Git setup prompt preference, AI permission mode). |
 | `src/components/SettingsPanel.tsx` | Settings UI for telemetry, release channel, Git visibility, sync interval, UI language, content display preferences, default AI agent, and the vault-level explicit organization toggle. |
 | `src/hooks/useUpdater.ts` | In-app updates using the selected alpha/stable feed. |

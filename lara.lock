@@ -87,6 +87,7 @@ files:
     layout.hideColumn: a6a275268775b705be350b64a85089c6
     layout.showColumn: 0824b42050584f99fb755b9c2595976c
     layout.hiddenColumns: f354a31c1adce1922564e25c077c828c
+    layout.showEmptyStages: bbf51e300e7d4b48f7fa3497f1f66db5
     command.palettePlaceholder: 6d6b61b4c08ed382ad7ba406a9ba395d
     command.footerNavigate: e3808db59d29bcfc91532d6539c4f9ae
     command.footerSelect: 6d73339906ed42e20f6be91bf7f5f4a9
@@ -341,6 +342,12 @@ files:
     settings.editorFontSize.label: 196ba87165c6c79ad0ffb93198c822dc
     settings.editorFontSize.description: 34ec564460ea765cf978f46615f171ce
     settings.editorFontSize.option: 600d865343337fecba78af108bef8ad7
+    settings.codeBlockFont.label: ce840160643de98c3765bc5430e5d3ad
+    settings.codeBlockFont.default: 9637aa10ad605dfdff8eeedec24168f8
+    settings.codeBlockFont.description: f8ddb07edd4d1cd958be3082c86048a7
+    settings.codeBlockFont.customLabel: 8da025a134a68128402ea09b93d12356
+    settings.codeBlockFontSize.label: 701335999f55de7fcae214adee840183
+    settings.codeBlockFontSize.description: 235e9b98090f44961952bdbb62ae0988
     settings.editorTabIndentWidth.label: 01df27300c36fb4a1e77d521ca55703e
     settings.editorTabIndentWidth.description: bcd5fe5c5502542ebf11cbe7192e6e74
     settings.editorTabIndentWidth.option: 3a2c78cbb0c286916915d2046bba4697
@@ -410,6 +417,10 @@ files:
     settings.vaultContent.description: a53487bf1c7898a1459dc1510e216f7d
     settings.dateDisplay.default: 915e8ca934abe6625e17695ee7ae266a
     settings.dateDisplay.defaultDescription: e286107c4a43a06a0a4fbb1ecd7c7a91
+    settings.firstDayOfWeek: 6a4bb3d78eae10076729e0a34d8a9bc6
+    settings.firstDayOfWeekDescription: f94fd7fd71041c324e38338bd3c72535
+    settings.firstDayOfWeek.sunday: 9d1a0949c39e66a0cd65240bc0ac9177
+    settings.firstDayOfWeek.monday: 6f8522e0610541f1ef215a22ffa66ff6
     settings.dateDisplay.us: abe1c573145c4419ba8bb158cf0068d6
     settings.dateDisplay.european: 0b4f509278b2919973c5d1ae906c162b
     settings.dateDisplay.friendly: 422ab130f4dcdb155094712e459a19eb
@@ -450,6 +461,12 @@ files:
     settings.aiAgents.installedTitle: 0de6536215f76c44351ba4d809804c7a
     settings.aiAgents.installedDescription: 27c8ed48439ac4a613409f5303fbca84
     settings.aiAgents.noVersion: 89831adb7114946e916b9c31d57a1e33
+    settings.aiAgents.allowedRoots.title: 4220ecd93d433f02d82cafb9b199375c
+    settings.aiAgents.allowedRoots.description: a82bfd4e3518d82992ddd806779edca6
+    settings.aiAgents.allowedRoots.empty: 9871a45db73b804d39975f3393b940c9
+    settings.aiAgents.allowedRoots.add: b60bc90c77f58812129670659f977dbe
+    settings.aiAgents.allowedRoots.pick: fb43427647d9feef757f397818d07608
+    settings.aiAgents.allowedRoots.remove: ffe9c2cc6c2d7a594f405be3375f770e
     settings.aiProviders.title: 63eb84d8510f9f086d282ec7d47adaa1
     settings.aiProviders.description: d29dfa440713d15de311d29a64a27767
     settings.aiProviders.localTitle: c7c20443d8aaf04271df9d713f5c02ce
@@ -674,6 +691,12 @@ files:
     sidebar.nav.allNotes: cd76cf851b08a9d2feafaf255bc1f4d5
     sidebar.nav.archive: e727b00944f81e1d0a95c12886ac4641
     sidebar.group.favorites: 953bf4d5e8a1807c15dec4e255384b1d
+    sidebar.reorder.typeFailed: 522ee12f220f8d9f964e06938d9c35df
+    sidebar.reorder.typeRollbackFailed: 8fea76a8209d9dd9dee0ce4f5fce0e6b
+    sidebar.reorder.favoritesFailed: 75adbab2c4a677e8b0173a2b9a2300b4
+    sidebar.reorder.favoritesRollbackFailed: 2d0fd78fd7aa36f827047e792d4107c4
+    savedViews.reorderFailed: 107ce36d303797776775eb248253791a
+    savedViews.reorderRollbackFailed: 9cebc6b0512794ed22cb225a453e84aa
     sidebar.group.views: 8f56a72923a6ca8ff53462533d89e567
     sidebar.group.types: 6b20155008db90cf7589c07baa7334e9
     sidebar.group.folders: d86e2756f698bea5aac3e2276639f042
@@ -681,6 +704,8 @@ files:
     sidebar.action.editView: acdf34bd08b0692b906d446e590b1eb9
     sidebar.action.pinView: 1c79389554a5f386301ce9c5ab532427
     sidebar.action.unpinView: b3d9f3f6572c001247c8f3324e97ce8c
+    sidebar.action.pinFavorite: 7e8429deebc7b5e6d665d0752284a736
+    sidebar.action.unpinFavorite: 037f0eae10d32a78c882c80c30824c9f
     sidebar.action.renameView: 429b903fddf39bb21887282d188c4b62
     sidebar.action.deleteView: c8f4f9cd8ff820f955474e5c9f70ff39
     sidebar.action.reorderView: ca2f42548fd57160d22fd0809bf8ed6e
@@ -718,6 +743,9 @@ files:
     sidebar.section.toggle: 2992ffbc76e607a2dc0e99781f101637
     sidebar.disabled.comingSoon: 81151a1669ebd695e837f304a0d8ec79
     noteList.createdDate: ff4997dacb5eb36fd1d6dae3f60a986f
+    noteList.statusDot.saving: 789f17ee8b5c72731fa827e31a69a998
+    noteList.statusDot.new: 727576f8a80c0759a10e6216693b7064
+    noteList.statusDot.modified: 2ac773ebc7a34f8d2d348b1a0832b8a4
     noteList.title.archive: e727b00944f81e1d0a95c12886ac4641
     noteList.title.changes: c112bb3542e98308d12d5ecb10a67abc
     noteList.title.inbox: 3882d32c66e7e768145ecd8f104b0c08
@@ -1052,6 +1080,8 @@ files:
     editor.filename.rename: c31c2b468229232ad6287e734fe67d96
     editor.filename.renameToTitle: bff34a6a2dd1eb87c59403946679237f
     editor.filename.trigger: 4e9739c2f937c828bbf5d1f935fe7fb9
+    editor.folder.label: 0a9bcd9f728c990e23230924ca7febd6
+    editor.folder.root: cebcea371e605c49bd34d849fbe9e315
     editor.banner.archived: 7d69b3cb4cada18ae61811304f8fbcb5
     editor.banner.unarchive: 9fd02d2eb5ce348a74372eea202a0aec
     editor.banner.conflict: 384fc5a4b31c662b1e3426a7ef56441e
@@ -1455,6 +1485,10 @@ files:
     mobile.vaults.authFailed: 6c6512798939546ee12e8d906339906f
     mobile.vaults.networkFailed: 5ba0a318cc021d75cadd3013a8b38249
     mobile.vaults.requestTimeout: d477ed8c8eb3ee1e9cd774f05ffc4282
+    mobile.vaults.removeCopyConfirmMessage: 94fc321090db0c213be60e63438a7a2f
+    mobile.vaults.removeCopyPendingMessage: f9a32c41547d0ed6adb9aa77d192da09
+    mobile.vaults.removeLocalCopyMessage: 96f8eef3a2a0e57318d0c38d4aa2f1af
+    mobile.vaults.removeCopyPendingAction: 529f40f8daca6da871f20b33db06985a
     mobile.vaults.credentialFailed: 4eba5a7232ecd752be47dc911e50b528
     mobile.vaults.saveFailed: 842e9ec5582d70d26c2838f147d7049e
     mobile.vaults.connectedAs: 4b5043f870431a18a158664675e94cc6
@@ -1623,3 +1657,12 @@ files:
     sidebar.chrome.viewChanges: c72561c9203a41e4596a9d4b76c919a1
     sidebar.chrome.viewHistory: dbda87480bc504af285e7ed4b775df61
     noteList.properties.computed: 0cb1e143177c235742c288f5a895e8ea
+    settings.featureFlags.title: eb4782082f7047b4866ea3b22b5a262c
+    settings.featureFlags.on: 521c36a31c2762741cf0f8890cbe05e3
+    settings.featureFlags.off: d15305d7a4e34e02489c74a5ef542f36
+    settings.featureFlags.toggle: 24b484d8c0c67e60756e16822b73d80b
+    settings.featureFlags.reset: c0d1b5b48d246662e033ed64d36c9836
+    settings.featureFlags.resetLabel: 526d688f37a86d3c3f27d0c5016eb71d
+    settings.featureFlags.example_flag.description: b877aa7e7336da28cf20cc70834caf87
+    settings.featureFlags.graph_layout.description: 4a411e466dc5dd46943985f4d20f2398
+    settings.featureFlags.obsidian_bases.description: 3d77d26e1bad7b4982a60f7761e5a6f3
