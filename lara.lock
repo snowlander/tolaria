@@ -319,6 +319,8 @@ files:
     command.ai.switchDefault: 42724de254240d598fbcc40fdb5b18a3
     command.ai.switchDefaultWithAgent: d405f7914bb1cd86172f108f3c33d953
     settings.title: f4f70727dc34561dfde1a3c529b6205c
+    settings.version.title: d50f76d34d9c458c3749e796c639f444
+    settings.version.label: 83af9a21d46669d8acb787c562fe8cf6
     settings.close: 7812b3644f897c5d3efb0dd63440e751
     settings.sync.title: 36f62a237420dcdc7096ad3a9018c4d9
     settings.sync.description: 06a6957c40867be2c28783183dc1bf5f
@@ -1442,6 +1444,8 @@ files:
     mobile.vaults.githubAppMigration: 82cc87d2ff785bdc99044bb643605c1e
     mobile.vaults.githubAppReconnect: c966bc316328099992f3e2dac276f6c7
     mobile.vaults.configureRepositories: 119ef49381097cd548cf959bc852c2e5
+    mobile.vaults.githubNoAccessibleRepositories: 6bf7f70312847d50fadfe11fa10ba55e
+    mobile.vaults.noRepositoryMatches: 00f24f6440fc2dd18fdd1f532a337399
     mobile.vaults.signOut: c87aacf5673fada1108c9f809d354311
     mobile.vaults.notConfigured: 2d33e8a8e25632cf621aafc08d241f78
     mobile.vaults.repositoryUrl: 03f473f095af3f5db1b6cf6a25dd5cf7
